@@ -130,6 +130,3 @@ tensorboard_log
 ckpt
 
 .hopeignore
-
-# AAAI2026论文目录
-AAAI2026/
