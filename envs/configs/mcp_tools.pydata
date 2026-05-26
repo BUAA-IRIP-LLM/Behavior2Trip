@@ -1,0 +1,50 @@
+[
+    {'mcpServers': {
+        'AccommodationSearch': {
+            'command': 'python3',
+            'args': ['envs/tools/AccommodationSearch.py']
+        }
+    }},
+    {'mcpServers': {
+        'RestaurantSearch': {
+            'command': 'python3',
+            'args': ['envs/tools/RestaurantSearch.py']
+        }
+    }},
+    {'mcpServers': {
+        'FlightSearch': {
+            'command': 'python3',
+            'args': ['envs/tools/FlightSearch.py']
+        }
+    }},
+    {'mcpServers': {
+        'TrainSearch': {
+            'command': 'python3',
+            'args': ['envs/tools/TrainSearch.py']
+        }
+    }},
+    {'mcpServers': {
+        'WeatherSearch': {
+            'command': 'python3',
+            'args': ['envs/tools/WeatherSearch.py']
+        }
+    }},
+    {'mcpServers': {
+        'EntertainmentSearch': {
+            'command': 'python3',
+            'args': ['envs/tools/EntertainmentSearch.py']
+        }
+    }},
+    {'mcpServers': {
+        'AttractionSearch': {
+            'command': 'python3',
+            'args': ['envs/tools/AttractionSearch.py']
+        }
+    }},
+    {'mcpServers': {
+        'MapGuide': {
+            'command': 'python3',
+            'args': ['envs/tools/MapGuide.py']
+        }
+    }}
+]
