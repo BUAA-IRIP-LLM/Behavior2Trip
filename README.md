@@ -1,12 +1,40 @@
-# HTA: Hist-Travel-Agent
+<div align="center">
 
-Code for the paper **"HistoRecTravel: Towards Personalized Travel Planning via User Behavior Trajectory"**.
+# Behavior2Trip: Towards Personalized Travel Planning via User Behavior Trajectory
 
-HTA is trained with GRPO on a multi-turn rollout framework built on top of [verl](https://github.com/volcengine/verl). The agent interacts with a set of MCP-based travel tools and an in-process memory module across multiple reasoning turns before producing a final travel plan.
+**[EMNLP 2026 Findings]**
+
+<p>
+  <a href="https://arxiv.org/abs/2608.26807">📄 arXiv</a>
+</p>
+
+</div>
 
 ---
 
-## Requirements
+## 📣 Latest News
+
+- **[Aug 2026]** 🎉 Our paper *Behavior2Trip: Towards Personalized Travel Planning via User Behavior Trajectory* has been accepted at **EMNLP 2026 Findings**!
+
+---
+
+## 💡 Overview
+
+<div align="center">
+  <img src="assets/method.png" width="95%">
+</div>
+
+Existing travel planning agents either rely on explicit user instructions or engage in multi-turn clarification to elicit preferences. Both overlook the rich behavioral signals latent in users' past behaviors, which implicitly encode their preferences. To bridge this gap, we introduce:
+
+- **Behavior-Aware Travel Planning**: a new task that infers user preferences directly from past behaviors and generates personalized travel plans, without requiring active user input.
+- **Behavior2Trip**: a benchmark constructed from one of the largest Chinese online travel platforms, comprising **11,400 instances**. Each instance contains an average of **39.8 past user behaviors** spanning **14 attributes** across **5 preference dimensions**, grounded in a sandbox environment with **80.6k real-world POIs**.
+- **B2T-Agent**: an RL-based agent built upon Qwen3-8B, trained with GRPO on a multi-turn rollout framework on top of [verl](https://github.com/volcengine/verl). Its rollout is a *structured action sequence* over three action types — **external tool use** (MCP-based travel search tools), **internal memory management** (a key-value memory module), and **chain-of-thought reasoning** — concluding with the final travel plan. Training is supervised by a *multi-component reward* that combines an incorrect-action penalty with a format-gated travel plan reward.
+
+---
+
+## 🏃 Quick Start
+
+### 1. Environment Setup
 
 | Component | Version |
 |-----------|---------|
@@ -17,11 +45,11 @@ HTA is trained with GRPO on a multi-turn rollout framework built on top of [verl
 | Transformers | 4.51.3 |
 | Ray | 2.46.0 |
 
----
-
-## Installation
-
 ```bash
+# Create a new conda environment
+conda create -n behavior2trip python=3.10
+conda activate behavior2trip
+
 # 1. Core dependencies
 pip install accelerate bitsandbytes datasets deepspeed==0.16.4 \
     einops flash-attn==2.7.0.post2 isort jsonlines loralib \
@@ -48,72 +76,13 @@ pip install llama_index bs4 pymilvus infinity_client codetiming \
 pip install -e . --no-deps
 ```
 
----
+We also provide a full pinned dependency list in `requirements.txt`.
 
-## Data Preparation
+### 2. Data Preparation
 
-The training pipeline expects the following files to be present **before** running:
+> **TODO**: We are preparing the release of the Behavior2Trip dataset, tool backend data, and evaluation code. In compliance with company policies, sensitive user and merchant information is being removed from the released assets. Please stay tuned.
 
-```
-code/
-├── data/
-│   └── travel-agent/
-│       ├── train.parquet       # training split
-│       └── test.parquet        # evaluation split
-├── tools/                      # tool backend data (flights, hotels, etc.)
-│   ├── flights/
-│   │   └── apis.py
-│   ├── accommodations/
-│   │   └── apis.py
-│   ├── restaurants/
-│   │   └── apis.py
-│   ├── attractions/
-│   │   └── apis.py
-│   ├── entertainment/
-│   │   └── apis.py
-│   ├── trains/
-│   │   └── apis.py
-│   └── weather/
-│       └── apis.py
-├── scripts/
-│   └── travel_agent_data_preprocess/
-│       └── NEXT_STEP_PROMPT.txt    # system prompt for multi-turn rollout
-└── evaluation/
-    └── travel_plan_evaluator_modular.py   # reward evaluator
-```
-
-> **Note:** The dataset, tool backend data, and evaluation scripts are released separately. Please download them and place them at the paths above before training.
-
----
-
-## Project Structure
-
-```
-code/
-├── envs/
-│   ├── travel.py                 # TravelEnv: reward computation
-│   ├── base.py                   # Env base class + multi-turn step loop
-│   ├── tool_manager/
-│   │   └── qwen3_manager.py      # QwenManager: tool parsing, execution, memory
-│   ├── tools/
-│   │   ├── AccommodationSearch.py
-│   │   ├── AttractionSearch.py
-│   │   ├── EntertainmentSearch.py
-│   │   ├── FlightSearch.py
-│   │   ├── RestaurantSearch.py
-│   │   ├── TrainSearch.py
-│   │   ├── WeatherSearch.py
-│   │   └── Memory.py             # MCP server stub (in-process version used at runtime)
-│   └── configs/
-│       └── mcp_tools.pydata      # MCP tool config (Memory excluded; registered in-process)
-├── verl/                         # verl RL training framework
-├── main_grpo.sh                  # main training launch script
-└── requirements.txt              # full pinned dependency list
-```
-
----
-
-## Training
+### 3. Training
 
 Edit `main_grpo.sh` to set your model path and output directory:
 
@@ -143,32 +112,24 @@ Key configurable arguments in the script:
 
 For single-node runs (e.g. 8× A100), change `trainer.nnodes=1`.
 
----
-
-## Reward Design
-
-The reward function in `envs/travel.py` follows the paper (§3.2):
+### 4. Project Structure
 
 ```
-R_total = P_action + R_plan
-
-R_plan  = R_format × (R_CC + R_UPC)
-
-P_action = -1  if any tool or memory call returns an error
-           = 0   otherwise
+code/
+├── envs/
+│   ├── travel.py                 # TravelEnv: reward computation
+│   ├── base.py                   # Env base class + multi-turn step loop
+│   ├── tool_manager/
+│   │   └── qwen3_manager.py      # QwenManager: tool parsing, execution, memory
+│   ├── tools/                    # MCP travel search tools + Memory
+│   └── configs/
+│       └── mcp_tools.pydata      # MCP tool config (Memory excluded; registered in-process)
+├── verl/                         # verl RL training framework
+├── main_grpo.sh                  # main training launch script
+└── requirements.txt              # full pinned dependency list
 ```
 
-- **`R_format`**: binary check that the output JSON is structurally valid
-- **`R_CC`**: commonsense constraint satisfaction rate
-- **`R_UPC`**: user preference constraint satisfaction rate
-
----
-
-## Tool Configuration
-
-All travel search tools are registered as MCP stdio servers via `envs/configs/mcp_tools.pydata`. The `Memory` tool is intentionally **excluded** from that file and is instead registered in-process by `QwenManager` at runtime, so that key-value memory state persists across turns without serialization overhead.
-
-To add or remove tools, edit `mcp_tools.pydata` following the existing format:
+To add or remove tools, edit `envs/configs/mcp_tools.pydata` following the existing format:
 
 ```python
 {'mcpServers': {
@@ -181,6 +142,24 @@ To add or remove tools, edit `mcp_tools.pydata` following the existing format:
 
 ---
 
-## License
+## 📄 Citation
 
-Apache 2.0 — see [LICENSE](LICENSE).
+If you find this work helpful, please cite our paper:
+
+```bibtex
+@misc{cheng2026behavior2trippersonalizedtravelplanning,
+      title={Behavior2Trip: Towards Personalized Travel Planning via User Behavior Trajectory}, 
+      author={Zihao Cheng and Yingyu Shan and Hongru Wang and Zeming Liu and Xinyi Wang and Xiangrong Zhu and Yuhang Guo and Wei Lin and Yunhong Wang},
+      year={2026},
+      eprint={2608.26807},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2608.26807}, 
+}
+```
+
+---
+
+## 🤝 Acknowledge
+
+This training implementation builds upon [RL-Factory](https://github.com/Simple-Efficient/RL-Factory) and [verl](https://github.com/volcengine/verl). Tool calling is implemented with [Qwen-Agent](https://github.com/QwenLM/Qwen-Agent) and the [Model Context Protocol](https://modelcontextprotocol.io/). Our models are trained from [Qwen3](https://github.com/QwenLM/Qwen3). We thank Meituan for the support of this work, and express our sincere gratitude to these projects for their invaluable contributions to the open-source community.
