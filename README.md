@@ -28,7 +28,7 @@ Existing travel planning agents either rely on explicit user instructions or eng
 
 - **Behavior-Aware Travel Planning**: a new task that infers user preferences directly from past behaviors and generates personalized travel plans, without requiring active user input.
 - **Behavior2Trip**: a benchmark constructed from one of the largest Chinese online travel platforms, comprising **11,400 instances**. Each instance contains an average of **39.8 past user behaviors** spanning **14 attributes** across **5 preference dimensions**, grounded in a sandbox environment with **80.6k real-world POIs**.
-- **B2T-Agent**: an RL-based agent built upon Qwen3-8B, trained with GRPO on a multi-turn rollout framework on top of [verl](https://github.com/volcengine/verl). Its rollout is a *structured action sequence* over three action types — **external tool use** (MCP-based travel search tools), **internal memory management** (a key-value memory module), and **chain-of-thought reasoning** — concluding with the final travel plan. Training is supervised by a *multi-component reward* that combines an incorrect-action penalty with a format-gated travel plan reward.
+- **B2T-Agent**: an RL-based agent built upon Qwen3-8B, trained with GRPO on a multi-turn rollout framework on top of [RL-Factory](https://github.com/Simple-Efficient/RL-Factory). Its rollout is a *structured action sequence* over three action types — **external tool use** (MCP-based travel search tools), **internal memory management** (a key-value memory module), and **chain-of-thought reasoning** — concluding with the final travel plan. Training is supervised by a *multi-component reward* that combines an incorrect-action penalty with a format-gated travel plan reward.
 
 ---
 
